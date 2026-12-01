@@ -32,6 +32,7 @@
     "**/README.md",
     "**/AGENTS.md",
     "**/CLAUDE.md",
+    "**/CHANGELOG.md",
     "**/apps/web/src/routeTree.gen.ts"
   ],
   "threshold": 0,

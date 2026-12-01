@@ -6,7 +6,9 @@
     "declaration": false,
     "declarationMap": false
   },
-  // Every package has its own tsconfig; this one covers the root-level
-  // files only (tool configs, and alchemy.run.ts with infra).
-  "include": ["*.ts"]
+  // Every TypeScript file outside the workspace packages, in any folder
+  // (tool configs, alchemy stacks, scripts). Each package has its own
+  // tsconfig; node_modules and dot-folders are skipped by the compiler.
+  "include": ["**/*"],
+  "exclude": ["apps", "packages"]
 }

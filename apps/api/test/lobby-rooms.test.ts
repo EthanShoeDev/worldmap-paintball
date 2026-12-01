@@ -58,7 +58,8 @@ const connect = Effect.fn(function* (code: string = CODE) {
     }),
     writer: Effect.succeed({
       write: deliver,
-      writeAll: (chunks) => Effect.forEach(chunks, deliver, { discard: true }),
+      writeAll: (chunks) =>
+        Effect.forEach(chunks, deliver, { concurrency: 1, discard: true }),
     }),
   });
   // `upgrade` is a prototype getter, so an own property shadows it.

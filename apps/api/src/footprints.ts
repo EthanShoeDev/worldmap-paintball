@@ -150,7 +150,11 @@ const decodeFootprint = (values: ReadonlyArray<number>): Footprint => {
   return { outline, height: height > 0 ? height / 10 : undefined };
 };
 
-const TileJson = Schema.fromJsonString(Schema.Array(Schema.Array(Schema.Int)));
+const TileJson = Schema.Int.pipe(
+  Schema.Array,
+  Schema.Array,
+  Schema.fromJsonString,
+);
 const decodeTileJson = Schema.decodeUnknownEffect(TileJson);
 
 // The copy gives Blob a buffer it accepts (not a SharedArrayBuffer view).

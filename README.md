@@ -1,6 +1,6 @@
 # worldmap-paintball
 
-**[Play it here →](https://worldmap-paintball-web-live-ethan-c7vlagz77zbarwhz.ethanshumate.workers.dev)**
+**[Play it here →](https://worldmap-paintball.ethanshoe.dev)**
 
 A multiplayer paintball game you play in a real place. Search for an address
 anywhere in the 50 US states or DC, such as your street, your school or a
@@ -44,8 +44,11 @@ bunx turbo run lint               # apply lint and format fixes
 bun run shoemaker:sync            # update generated tooling
 ```
 
-`bun run infra:deploy` deploys to Cloudflare. It needs `ALCHEMY_PROFILE=personal`
-in `.env.local`.
+The Deploy workflow deploys stage `prod` to Cloudflare once CI passes on
+`main`, with the credentials `bun run infra:github` (`stacks/github.ts`) writes
+to the repository's Actions secrets. `bun run infra:deploy` deploys `prod` from
+a workstation, and is how building footprints get uploaded: CI has none. Both
+need `ALCHEMY_PROFILE=personal` in `.env.local`.
 
 Stack: bun workspaces with every version in the root catalog, Effect v4,
 TypeScript 7, turbo, oxlint and oxfmt, vitest with `@effect/vitest`, varlock for

@@ -413,13 +413,13 @@ const retryMissingMs = 65_000;
 const RetryMissing = ({ query }: { readonly query: ArenaQuery }) => {
   const refresh = useAtomRefresh(arenaAtom(query));
   useEffect(() => {
-    const fiber = Effect.runFork(
-      Effect.forever(
-        Effect.sleep(retryMissingMs).pipe(Effect.andThen(Effect.sync(refresh))),
-      ),
+    const fiber = Effect.sleep(retryMissingMs).pipe(
+      Effect.andThen(Effect.sync(refresh)),
+      Effect.forever,
+      Effect.runFork,
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(fiber));
+      Fiber.interrupt(fiber).pipe(Effect.runFork);
     };
   }, [refresh]);
   return null;

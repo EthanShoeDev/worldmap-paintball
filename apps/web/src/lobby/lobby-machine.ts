@@ -123,17 +123,6 @@ export const LobbyMachine = Machine.make({
       }),
   },
   timers: { connectTimeout: '10 seconds' },
-  branches: {
-    end: { ended: { target: 'Ended' } },
-    waiting: {
-      stay: { update: 'Session.InLobby' },
-      start: { target: 'Session.InLobby.Playing', update: 'Session.InLobby' },
-    },
-    playing: {
-      stay: { update: 'Session.InLobby' },
-      finish: { target: 'Session.InLobby.Waiting', update: 'Session.InLobby' },
-    },
-  },
 }).handle({
   initial: { target: 'Idle' },
   // Reentry gives a new code a fresh Session, and with it a fresh socket.
@@ -163,21 +152,21 @@ export const LobbyMachine = Machine.make({
         src: 'socket',
         input: ({ state }) => state,
         onElement: {
-          none: true,
-          resolve: ({ element }, enqueue) => {
+          stay: true,
+          commands: ({ element }, enqueue) => {
             const event = toEvent(element);
             if (event !== undefined) enqueue.raise(event);
           },
         },
         onDone: {
-          none: true,
-          resolve: (_, enqueue) => {
+          stay: true,
+          commands: (_, enqueue) => {
             enqueue.raise(LobbyEvents.Disconnected());
           },
         },
         onFailure: {
-          none: true,
-          resolve: (_, enqueue) => {
+          stay: true,
+          commands: (_, enqueue) => {
             enqueue.raise(LobbyEvents.Disconnected());
           },
         },
@@ -188,9 +177,9 @@ export const LobbyMachine = Machine.make({
           invoke: {
             src: 'connectTimeout',
             onDone: {
-              branches: 'end',
+              branches: [{ target: 'Ended' }],
               resolve: ({ ancestors: { Session: session }, select }) =>
-                select.ended({
+                select.target('Ended', {
                   data: { code: session.code },
                   states: {
                     Failed: {
@@ -209,9 +198,9 @@ export const LobbyMachine = Machine.make({
               data: ({ event: { you, lobby } }) => ({ you, lobby }),
             },
             Rejected: {
-              branches: 'end',
+              branches: [{ target: 'Ended' }],
               resolve: ({ ancestors: { Session: session }, event, select }) =>
-                select.ended({
+                select.target('Ended', {
                   data: { code: session.code },
                   states: {
                     Failed: {
@@ -224,9 +213,9 @@ export const LobbyMachine = Machine.make({
                 }),
             },
             Disconnected: {
-              branches: 'end',
+              branches: [{ target: 'Ended' }],
               resolve: ({ ancestors: { Session: session }, select }) =>
-                select.ended({
+                select.target('Ended', {
                   data: { code: session.code },
                   states: {
                     Failed: {
@@ -244,23 +233,23 @@ export const LobbyMachine = Machine.make({
           initial: { target: 'Session.InLobby.Waiting' },
           on: {
             Rejected: {
-              none: true,
-              resolve: ({ event: { reason } }, enqueue) => {
+              stay: true,
+              commands: ({ event: { reason } }, enqueue) => {
                 enqueue.emit(LobbyNotices.ActionRejected({ reason }));
               },
             },
             LobbyClosed: {
-              branches: 'end',
+              branches: [{ target: 'Ended' }],
               resolve: ({ ancestors: { Session: session }, event, select }) =>
-                select.ended({
+                select.target('Ended', {
                   data: { code: session.code },
                   states: { Closed: { data: { reason: event.reason } } },
                 }),
             },
             Disconnected: {
-              branches: 'end',
+              branches: [{ target: 'Ended' }],
               resolve: ({ ancestors: { Session: session }, select }) =>
-                select.ended({
+                select.target('Ended', {
                   data: { code: session.code },
                   states: { Lost: {} },
                 }),
@@ -270,21 +259,37 @@ export const LobbyMachine = Machine.make({
             Waiting: {
               on: {
                 LobbyUpdated: {
-                  branches: 'waiting',
+                  branches: [
+                    { update: 'Session.InLobby' },
+                    {
+                      target: 'Session.InLobby.Playing',
+                      update: 'Session.InLobby',
+                    },
+                  ],
                   resolve: ({ ancestors, event: { lobby }, select }) => {
                     const update = { ...ancestors['Session.InLobby'], lobby };
                     return lobby.phase === 'playing'
-                      ? select.start({ update: { data: update } })
-                      : select.stay({ data: update });
+                      ? select.target('Session.InLobby.Playing', {
+                          update: { 'Session.InLobby': update },
+                        })
+                      : select.update({ 'Session.InLobby': update });
                   },
                 },
                 MatchStarted: {
-                  branches: 'waiting',
+                  branches: [
+                    { update: 'Session.InLobby' },
+                    {
+                      target: 'Session.InLobby.Playing',
+                      update: 'Session.InLobby',
+                    },
+                  ],
                   resolve: ({ ancestors, event: { lobby }, select }) => {
                     const update = { ...ancestors['Session.InLobby'], lobby };
                     return lobby.phase === 'playing'
-                      ? select.start({ update: { data: update } })
-                      : select.stay({ data: update });
+                      ? select.target('Session.InLobby.Playing', {
+                          update: { 'Session.InLobby': update },
+                        })
+                      : select.update({ 'Session.InLobby': update });
                   },
                 },
               },
@@ -296,12 +301,20 @@ export const LobbyMachine = Machine.make({
               },
               on: {
                 LobbyUpdated: {
-                  branches: 'playing',
+                  branches: [
+                    { update: 'Session.InLobby' },
+                    {
+                      target: 'Session.InLobby.Waiting',
+                      update: 'Session.InLobby',
+                    },
+                  ],
                   resolve: ({ ancestors, event: { lobby }, select }) => {
                     const update = { ...ancestors['Session.InLobby'], lobby };
                     return lobby.phase === 'waiting'
-                      ? select.finish({ update: { data: update } })
-                      : select.stay({ data: update });
+                      ? select.target('Session.InLobby.Waiting', {
+                          update: { 'Session.InLobby': update },
+                        })
+                      : select.update({ 'Session.InLobby': update });
                   },
                 },
               },

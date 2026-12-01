@@ -1,5 +1,5 @@
 import { assert, describe, it } from '@effect/vitest';
-import { Machine } from '@typeonce/effect-machine';
+import { LocalMachine, Machine } from '@typeonce/effect-machine';
 import { MachineTest } from '@typeonce/effect-machine/testing';
 import {
   type ClientMessage,
@@ -332,7 +332,9 @@ describe('LobbyMachine planner', () => {
 
   it.effect('keeps every trace valid and the phase in step', () =>
     Effect.gen(function* () {
-      const all = yield* Effect.forEach(Record.values(traces), run);
+      const all = yield* Effect.forEach(Record.values(traces), run, {
+        concurrency: 1,
+      });
       for (const trace of all) {
         yield* MachineTest.verify(LobbyMachine, trace);
         yield* MachineTest.assertInvariants(LobbyMachine, trace, [
@@ -344,7 +346,9 @@ describe('LobbyMachine planner', () => {
 
   it.effect('covers every event transition; invocations are covered live', () =>
     Effect.gen(function* () {
-      const all = yield* Effect.forEach(Record.values(traces), run);
+      const all = yield* Effect.forEach(Record.values(traces), run, {
+        concurrency: 1,
+      });
       const coverage = MachineTest.coverage(LobbyMachine, all);
       assert.deepStrictEqual(
         Arr.filter(
@@ -447,7 +451,7 @@ describe('LobbyMachine runtime', () => {
       Effect.gen(function* () {
         const fake = yield* fakeLobby;
         yield* Effect.gen(function* () {
-          const ref = yield* Machine.start(LobbyMachine);
+          const ref = yield* LocalMachine.start(LobbyMachine);
           yield* ref.send(create);
           yield* Machine.waitFor(ref, at('Session.Connecting'));
           const opened = yield* Ref.get(fake.open);
@@ -494,7 +498,7 @@ describe('LobbyMachine runtime', () => {
     Effect.gen(function* () {
       const fake = yield* fakeLobby;
       yield* Effect.gen(function* () {
-        const ref = yield* Machine.start(LobbyMachine);
+        const ref = yield* LocalMachine.start(LobbyMachine);
         yield* ref.send(join());
         yield* Machine.waitFor(ref, at('Session.Connecting'));
         yield* Queue.fail(
@@ -513,7 +517,7 @@ describe('LobbyMachine runtime', () => {
 
       const closing = yield* fakeLobby;
       yield* Effect.gen(function* () {
-        const ref = yield* Machine.start(LobbyMachine);
+        const ref = yield* LocalMachine.start(LobbyMachine);
         yield* ref.send(join());
         yield* Queue.offer(closing.inbox, {
           _tag: 'Welcome',
@@ -534,7 +538,7 @@ describe('LobbyMachine runtime', () => {
     Effect.gen(function* () {
       const fake = yield* fakeLobby;
       yield* Effect.gen(function* () {
-        const ref = yield* Machine.start(LobbyMachine);
+        const ref = yield* LocalMachine.start(LobbyMachine);
         yield* ref.send(create);
         yield* Machine.waitFor(ref, at('Session.Connecting'));
         yield* TestClock.adjust('9 seconds');

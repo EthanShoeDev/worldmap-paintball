@@ -3,6 +3,9 @@ import { CloudflareBackends } from '@worldmap-paintball/api/cloudflare';
 import { Effect, Path } from 'effect';
 import { HttpServerRequest, HttpServerResponse } from 'effect/http';
 
+// oxlint-disable-next-line import-boundaries/no-cross-package-relative-imports -- the stacks own deploy settings, and this class is the Worker's deploy definition
+import { SITE_HOST, SITE_ZONE } from '../../../stacks/constants.ts';
+
 // The site's one Worker: Start's pages and its /api/$ route, plus the API's
 // Durable Objects. `vite` builds it the way Cloudflare.Website.Vite does, from
 // the entry in worker-entry.server.ts. alchemy.run.ts deploys this class and
@@ -14,6 +17,9 @@ export default class Web extends Cloudflare.Worker<Web>()(
       rootDir: path.resolve(import.meta.dirname, '..'),
       main: 'src/worker-entry.server.ts',
     },
+    // alchemy owns the hostname's DNS record and certificate; the zone is
+    // only looked up.
+    domain: { name: SITE_HOST, zoneName: SITE_ZONE },
   })),
   Effect.gen(function* () {
     const backends = yield* CloudflareBackends;

@@ -133,7 +133,7 @@ const serving = (buildings: number) =>
   source(Effect.succeed(arenaOf(buildings)));
 
 const failing = (message: string) =>
-  source(Effect.fail(MapDataError.make({ message })));
+  MapDataError.make({ message }).pipe(Effect.fail, source);
 
 const arenaFrom = (layer: Layer.Layer<MapData>) =>
   MapData.use((mapData) => mapData.arena({ lat: 0, lon: 0 })).pipe(

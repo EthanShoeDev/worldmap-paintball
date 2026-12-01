@@ -24,7 +24,7 @@ const after = (delayMs: number, go: () => Promise<void>) => {
     Effect.sleep(delayMs).pipe(Effect.andThen(Effect.promise(go))),
   );
   return () => {
-    Effect.runFork(Fiber.interrupt(fiber));
+    Fiber.interrupt(fiber).pipe(Effect.runFork);
   };
 };
 

@@ -9,8 +9,9 @@ export const OverpassResponse = Schema.Struct({
     Schema.Struct({
       type: Schema.String,
       tags: Schema.optional(Schema.Record(Schema.String, Schema.String)),
-      geometry: Schema.optional(
-        Schema.Array(Schema.Struct({ lat: Schema.Finite, lon: Schema.Finite })),
+      geometry: Schema.Struct({ lat: Schema.Finite, lon: Schema.Finite }).pipe(
+        Schema.Array,
+        Schema.optional,
       ),
     }),
   ),

@@ -18,16 +18,20 @@ const decodeManifest = Schema.decodeUnknownEffect(FootprintManifestJson);
 const manifestTexts = Effect.fn('manifestTexts')(function* (dir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const texts = yield* Effect.forEach(regions, ({ id }) => {
-    const file = path.join(dir, manifestKey(id));
-    return fs
-      .exists(file)
-      .pipe(
-        Effect.flatMap((exists) =>
-          exists ? fs.readFileString(file) : Effect.succeed(''),
-        ),
-      );
-  });
+  const texts = yield* Effect.forEach(
+    regions,
+    ({ id }) => {
+      const file = path.join(dir, manifestKey(id));
+      return fs
+        .exists(file)
+        .pipe(
+          Effect.flatMap((exists) =>
+            exists ? fs.readFileString(file) : Effect.succeed(''),
+          ),
+        );
+    },
+    { concurrency: 1 },
+  );
   return Arr.filter(texts, (text) => text !== '');
 });
 

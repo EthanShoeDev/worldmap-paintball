@@ -47,10 +47,13 @@ export const FootprintsBucket = Cloudflare.R2.Bucket('BuildingFootprints', {
 });
 
 export const ArenaBakerLive = ArenaBaker.make(
-  Effect.all([
-    Cloudflare.R2.ReadWriteBucket(ArenaCache),
-    Cloudflare.R2.ReadBucket(FootprintsBucket),
-  ]).pipe(
+  Effect.all(
+    [
+      Cloudflare.R2.ReadWriteBucket(ArenaCache),
+      Cloudflare.R2.ReadBucket(FootprintsBucket),
+    ],
+    { concurrency: 1 },
+  ).pipe(
     Effect.map(([cache, footprints]) =>
       Effect.gen(function* () {
         const context = yield* Layer.build(

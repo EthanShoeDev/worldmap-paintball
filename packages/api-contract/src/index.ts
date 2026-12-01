@@ -61,7 +61,7 @@ export const Arena = Schema.Struct({
   terrain: Schema.optionalKey(Terrain),
   // Optional layers that failed to load for this bake. The server never
   // stores such a bake, so asking again a minute later bakes afresh.
-  missing: Schema.optionalKey(Schema.Array(ArenaLayer)),
+  missing: ArenaLayer.pipe(Schema.Array, Schema.optionalKey),
   bake: Schema.optionalKey(BakeId),
   // Set by the client from a lobby's map settings, never baked: the arena is
   // the circle of radius `halfSize` rather than the whole square.

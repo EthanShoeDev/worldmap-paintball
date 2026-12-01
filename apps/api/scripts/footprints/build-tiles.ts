@@ -70,16 +70,17 @@ const Feature = Schema.Struct({
   geometry: Schema.Union([
     Schema.Struct({
       type: Schema.Literal('Polygon'),
-      coordinates: Schema.Array(Schema.Array(Position)),
+      coordinates: Position.pipe(Schema.Array, Schema.Array),
     }),
     Schema.Struct({
       type: Schema.Literal('MultiPolygon'),
-      coordinates: Schema.Array(Schema.Array(Schema.Array(Position))),
+      coordinates: Position.pipe(Schema.Array, Schema.Array, Schema.Array),
     }),
   ]),
   // -1 when Microsoft has no estimate; the older US files have none at all.
-  properties: Schema.optional(
-    Schema.NullOr(Schema.Struct({ height: Schema.optional(Schema.Finite) })),
+  properties: Schema.Struct({ height: Schema.optional(Schema.Finite) }).pipe(
+    Schema.NullOr,
+    Schema.optional,
   ),
 });
 const decodeFeature = Schema.decodeUnknownOption(
@@ -362,7 +363,7 @@ const buildRegion = Effect.fn('buildFootprintTiles')(function* (
         Effect.log(`Bucketing ${index + 1}/${files.length}: ${quadkey}`).pipe(
           Effect.andThen(consume(lines(fs.stream(file), true))),
         ),
-      { discard: true },
+      { concurrency: 1, discard: true },
     );
   }
 

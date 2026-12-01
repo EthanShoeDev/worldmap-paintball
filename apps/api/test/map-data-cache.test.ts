@@ -117,7 +117,9 @@ describe('MapData.layerCached', () => {
     Effect.gen(function* () {
       const upstream = fakeUpstream();
       const [first, second] = yield* MapData.use((mapData) =>
-        Effect.all([mapData.arena(london), mapData.arena(paris)]),
+        Effect.all([mapData.arena(london), mapData.arena(paris)], {
+          concurrency: 1,
+        }),
       ).pipe(Effect.provide(cached(upstream.layer, new Map())));
       assert.deepStrictEqual(upstream.calls, [london, paris]);
       assert.strictEqual(first.lat, london.lat);
@@ -204,11 +206,14 @@ describe('MapData.layerCached', () => {
       const upstream = fakeUpstream();
       const texts = new Map<string, string>();
       yield* MapData.use((mapData) =>
-        Effect.all([
-          mapData.arena(london),
-          mapData.arena({ ...london, halfSize: HALF_SIZE }),
-          mapData.arena({ ...london, halfSize: 225 }),
-        ]),
+        Effect.all(
+          [
+            mapData.arena(london),
+            mapData.arena({ ...london, halfSize: HALF_SIZE }),
+            mapData.arena({ ...london, halfSize: 225 }),
+          ],
+          { concurrency: 1 },
+        ),
       ).pipe(Effect.provide(cached(upstream.layer, texts)));
       assert.deepStrictEqual(upstream.calls, [
         london,
@@ -252,7 +257,10 @@ describe('MapData.layerCached', () => {
       const upstream = fakeUpstream({ failures: 1 });
       const texts = new Map<string, string>();
       const [failure, success] = yield* MapData.use((mapData) =>
-        Effect.all([Effect.flip(mapData.arena(london)), mapData.arena(london)]),
+        Effect.all(
+          [Effect.flip(mapData.arena(london)), mapData.arena(london)],
+          { concurrency: 1 },
+        ),
       ).pipe(Effect.provide(cached(upstream.layer, texts)));
       assert.strictEqual(failure.message, 'Overpass: 429');
       assert.deepStrictEqual(unbaked(success), arenaAt(london, 1));

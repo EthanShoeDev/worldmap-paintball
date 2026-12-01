@@ -7,7 +7,7 @@ export default defineKnipConfig({
   // `cloudflare:workers` is workerd's built-in module, not a package.
   ignoreDependencies: ['bun-types', 'turbo', 'cloudflare'],
   workspaces: {
-    '.': { entry: ['*.ts'] },
+    '.': { entry: ['*.ts', 'stacks/*.ts'] },
     'apps/web': {
       entry: [
         'src/router.tsx',

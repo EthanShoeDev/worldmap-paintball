@@ -41,7 +41,7 @@ export type SnapshotPlayer = typeof SnapshotPlayer.Type;
 export const WorldSnapshot = Schema.Struct({
   players: Schema.Array(SnapshotPlayer),
   scores: Schema.Array(Score),
-  pads: Schema.optionalKey(Schema.Array(Schema.Boolean)),
+  pads: Schema.Boolean.pipe(Schema.Array, Schema.optionalKey),
 });
 export type WorldSnapshot = typeof WorldSnapshot.Type;
 

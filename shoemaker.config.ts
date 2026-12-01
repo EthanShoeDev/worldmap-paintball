@@ -22,6 +22,9 @@ export default defineConfig({
     kind: 'alchemy',
     deploy: 'cloudflare',
     state: 'cloudflare',
+    // No pull request previews: each would get an empty footprints bucket
+    // (footprints upload from a workstation) and the prod custom domain.
+    ci: { repository: 'EthanShoeDev/worldmap-paintball', previews: false },
   },
   ci: 'github',
   features: {

@@ -1,24 +1,18 @@
 import * as Cloudflare from '@alchemy.run/cloudflare';
 import * as Alchemy from 'alchemy';
 import { Effect } from 'effect';
-import { ENV } from 'varlock/env';
 
 import { UploadFootprints } from './apps/api/src/footprints-upload.ts';
 import Web from './apps/web/src/worker.server.ts';
+import { refuseOtherAccounts } from './stacks/account.ts';
 
-// Credentials come from the alchemy profile, and the state store is created
-// before the Stack body runs, so the profile must be checked at import time to
-// keep a work account from ever being touched.
-const PERSONAL_PROFILE = 'personal';
-if (ENV.ALCHEMY_PROFILE !== PERSONAL_PROFILE) {
-  throw new Error(
-    `Refusing to run: ALCHEMY_PROFILE is '${ENV.ALCHEMY_PROFILE ?? ''}', expected '${PERSONAL_PROFILE}' (your personal Cloudflare account). Set it in .env.local.`,
-  );
-}
+refuseOtherAccounts();
 
-// The repo's one Stack. `infra:dev` runs it locally, `infra:deploy` deploys
-// it; the stage defaults to dev_$USER / live_$USER. The site's Worker also
-// serves the API and hosts its Durable Objects (apps/web/src/worker.server.ts).
+// The repo's app Stack. `infra:dev` runs it locally as stage dev,
+// `infra:deploy` deploys stage prod, and so does the Deploy workflow once CI
+// passes on main. The site's Worker also serves the API and hosts its Durable
+// Objects (apps/web/src/worker.server.ts). Footprints upload only from a
+// workstation that has built them: CI has none, so its deploys upload nothing.
 export default Alchemy.Stack(
   'worldmap-paintball',
   {

@@ -128,7 +128,8 @@
         "//#knip:check",
         "//#catalog:check",
         "//#effect-versions:check",
-        "//#nix:fmt:check"
+        "//#nix:fmt:check",
+        "//#ts-coverage:check"
       ]
     },
     "//#lint:root": {
@@ -140,19 +141,26 @@
         "//#knip:fix:danger",
         "//#catalog:fix",
         "//#effect-versions:check",
-        "//#nix:fmt:fix"
+        "//#nix:fmt:fix",
+        "//#ts-coverage:check"
       ]
     },
-    // The root package checks only root-level files (configs); every package
-    // checks itself.
+    // The root package checks every file outside the packages (configs,
+    // stacks, scripts); every package checks itself.
     "//#typecheck": {
-      "inputs": ["*.ts", "tsconfig.json"]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts", "tsconfig.json"]
     },
     "//#oxlint:check": {
-      "inputs": ["*.ts", "tsconfig.json"]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts", "tsconfig.json"]
     },
     "//#oxlint:fix": {
-      "inputs": ["*.ts", "tsconfig.json"],
+      "inputs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mts",
+        "**/*.cts",
+        "tsconfig.json"
+      ],
       "cache": false
     },
     "//#oxfmt:check": {},
@@ -195,6 +203,15 @@
     },
     "//#nix:fmt:fix": {
       "cache": false
+    },
+    "//#ts-coverage:check": {
+      "inputs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mts",
+        "**/*.cts",
+        "**/tsconfig.json"
+      ]
     }
   }
 }

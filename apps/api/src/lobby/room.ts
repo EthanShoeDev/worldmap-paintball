@@ -6,7 +6,7 @@ import {
   ServerMessage,
   ServerMessageJson,
 } from '@worldmap-paintball/api-contract/lobby';
-import { Effect, Option, Predicate, Schema } from 'effect';
+import { Effect, Option, Predicate, Schema, String as Str } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 import { HttpServerRequest, HttpServerResponse } from 'effect/http';
 
@@ -92,7 +92,7 @@ export class LobbyRoom extends Cloudflare.DurableObject<LobbyRoom>()(
       return {
         fetch: Effect.gen(function* () {
           const request = yield* HttpServerRequest.HttpServerRequest;
-          if (request.headers.upgrade?.toLowerCase() !== 'websocket') {
+          if (Str.toLowerCase(request.headers.upgrade ?? '') !== 'websocket') {
             return HttpServerResponse.text('Expected a WebSocket upgrade', {
               status: 426,
             });

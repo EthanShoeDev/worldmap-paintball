@@ -309,7 +309,7 @@ export class NetGame extends Context.Service<
           Effect.forEach(
             events,
             (event) => Effect.andThen(broadcastEvent(event), applyLocal(event)),
-            { discard: true },
+            { concurrency: 1, discard: true },
           );
 
         const receiveWorld = (id: string, time: number, next: WorldSnapshot) =>

@@ -11,7 +11,7 @@ import { placesAtom, selectionAtom } from './location-atoms.ts';
 const minQueryLength = 3;
 
 const failureMessage = (cause: Cause.Cause<unknown>) =>
-  apiErrorMessage(Cause.squash(cause));
+  cause.pipe(Cause.squash, apiErrorMessage);
 
 export const LocationSearch = () => {
   const [query, setQuery] = useState('');

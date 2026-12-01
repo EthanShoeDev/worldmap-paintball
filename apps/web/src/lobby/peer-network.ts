@@ -214,7 +214,7 @@ export class PeerNetwork extends Context.Service<
           pendingIce.get(peer) ?? [],
           (candidate) =>
             Effect.promise(() => link.connection.addIceCandidate(candidate)),
-          { discard: true },
+          { concurrency: 1, discard: true },
         ).pipe(Effect.ensuring(Effect.sync(() => pendingIce.delete(peer))));
 
       const offer = Effect.fn('PeerNetwork.offer')(function* (peer: PlayerId) {
@@ -302,7 +302,10 @@ export class PeerNetwork extends Context.Service<
       );
 
       yield* Effect.addFinalizer(() =>
-        Effect.forEach([...links.keys()], close, { discard: true }),
+        Effect.forEach([...links.keys()], close, {
+          concurrency: 1,
+          discard: true,
+        }),
       );
 
       // Signals are handled one at a time so an ICE candidate can never
@@ -323,7 +326,7 @@ export class PeerNetwork extends Context.Service<
             Effect.forEach(
               Array.filter([...links.keys()], (peer) => !members.has(peer)),
               close,
-              { discard: true },
+              { concurrency: 1, discard: true },
             ),
           );
         }),
@@ -365,7 +368,7 @@ export class PeerNetwork extends Context.Service<
         yield* Effect.forEach(
           [...links.keys()],
           (peer) => send(peer, channel, data).pipe(Effect.ignore),
-          { discard: true },
+          { concurrency: 1, discard: true },
         );
       });
 
